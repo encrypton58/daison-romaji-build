@@ -4,6 +4,7 @@ exports.default = {
     BAD_REQUEST_CODE: 400,
     SUCCESS_CODE: 200,
     UNPROCESSABLE_ENTITY_CODE_HTTP: 422,
-    UNAUTHORIZED_CODE: 401
+    UNAUTHORIZED_CODE: 401,
+    INTERNAL_SERVER_ERROR_CODE: 500,
 };
 //# sourceMappingURL=HttpConstants.js.map

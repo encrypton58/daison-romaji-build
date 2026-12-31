@@ -4,7 +4,7 @@ const bodyParserConfig = {
     whitelistedMethods: ['POST', 'PUT', 'PATCH', 'DELETE'],
     json: {
         encoding: 'utf-8',
-        limit: '1mb',
+        limit: '256kb',
         strict: true,
         types: [
             'application/json',
@@ -31,12 +31,12 @@ const bodyParserConfig = {
         ],
     },
     multipart: {
-        autoProcess: true,
+        autoProcess: false,
         processManually: [],
         encoding: 'utf-8',
         convertEmptyStringsToNull: true,
         maxFields: 1000,
-        limit: '20mb',
+        limit: '1mb',
         types: [
             'multipart/form-data',
         ],

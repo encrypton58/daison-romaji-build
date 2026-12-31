@@ -7,23 +7,51 @@ const Logger_1 = __importDefault(global[Symbol.for('ioc.use')]("Adonis/Core/Logg
 const HttpExceptionHandler_1 = __importDefault(global[Symbol.for('ioc.use')]("Adonis/Core/HttpExceptionHandler"));
 const HttpConstants_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Constants/HttpConstants"));
 const ServerConstants_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Constants/ServerConstants"));
+const ApiException_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Exceptions/ApiException"));
 const ErrorResponse_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Models/ErrorResponse"));
-const MessageManager_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Utils/MessageManager"));
+const ErrorDetailModel_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Models/ErrorDetailModel"));
+const MessageManager_1 = global[Symbol.for('ioc.use')]("App/Utils/MessageManager");
+const asString = (value) => (typeof value === 'string' ? value : String(value ?? ''));
+function mapValidationMessages(messages) {
+    const details = [];
+    const errors = messages?.errors;
+    if (Array.isArray(errors)) {
+        for (const item of errors) {
+            const e = (item ?? {});
+            details.push(new ErrorDetailModel_1.default(asString(e.rule), asString(e.field), asString(e.message)));
+        }
+        return details;
+    }
+    if (messages && typeof messages === 'object') {
+        for (const [field, list] of Object.entries(messages)) {
+            const items = Array.isArray(list) ? list : [list];
+            for (const message of items) {
+                details.push(new ErrorDetailModel_1.default('validation', field, asString(message)));
+            }
+        }
+    }
+    return details;
+}
 class ExceptionHandler extends HttpExceptionHandler_1.default {
     constructor() {
         super(Logger_1.default);
     }
     async handle(error, ctx) {
-        if (error.code == ServerConstants_1.default.E_BAD_REQUEST) {
-            return ctx.response.status(HttpConstants_1.default.BAD_REQUEST_CODE).json(error.errorResponse);
+        const language = ctx.language ?? (0, MessageManager_1.resolveLanguage)(ctx.request.header('accept-language'));
+        const m = (0, MessageManager_1.getMessages)(language);
+        if (error instanceof ApiException_1.default) {
+            return ctx.response.status(error.errorResponse.status).json(error.errorResponse);
         }
-        if (error.code == ServerConstants_1.default.E_UNAUTHORIZED) {
-            const errorResponse = new ErrorResponse_1.default(ServerConstants_1.default.E_UNAUTHORIZED, MessageManager_1.default.unauthorized(), ctx.response.getStatus(), MessageManager_1.default.unauthorizedDetails());
-            return ctx.response.status(HttpConstants_1.default.UNAUTHORIZED_CODE).json(errorResponse);
-        }
-        if (ctx.response.getStatus() == HttpConstants_1.default.UNPROCESSABLE_ENTITY_CODE_HTTP) {
-            const errorResponse = new ErrorResponse_1.default(ServerConstants_1.default.E_FIELDS_REQUIRED_CODE, MessageManager_1.default.fieldsRequired(), ctx.response.getStatus(), MessageManager_1.default.fieldsRequiredDetails());
+        if (error?.code === 'E_VALIDATION_FAILURE') {
+            const errorResponse = new ErrorResponse_1.default(ServerConstants_1.default.E_FIELDS_REQUIRED, m.fieldsRequired(), HttpConstants_1.default.UNPROCESSABLE_ENTITY_CODE_HTTP, m.fieldsRequiredDetails());
+            errorResponse.setMore(mapValidationMessages(error.messages));
             return ctx.response.status(HttpConstants_1.default.UNPROCESSABLE_ENTITY_CODE_HTTP).json(errorResponse);
+        }
+        const status = error?.status;
+        if (typeof status !== 'number' || status >= 500) {
+            this.logger.error(error);
+            const errorResponse = new ErrorResponse_1.default(ServerConstants_1.default.E_INTERNAL_ERROR, m.internalError(), HttpConstants_1.default.INTERNAL_SERVER_ERROR_CODE, m.internalErrorDetails());
+            return ctx.response.status(HttpConstants_1.default.INTERNAL_SERVER_ERROR_CODE).json(errorResponse);
         }
         return super.handle(error, ctx);
     }

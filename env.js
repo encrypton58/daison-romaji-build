@@ -12,5 +12,6 @@ exports.default = Env_1.default.rules({
     DRIVE_DISK: Env_1.default.schema.enum(['local']),
     NODE_ENV: Env_1.default.schema.enum(['development', 'production', 'test']),
     ANDROID_APP_KEY: Env_1.default.schema.string(),
+    LOG_LEVEL: Env_1.default.schema.string.optional(),
 });
 //# sourceMappingURL=env.js.map

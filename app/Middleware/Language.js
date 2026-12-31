@@ -1,14 +1,9 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
-const MessageManager_1 = __importDefault(global[Symbol.for('ioc.use')]("App/Utils/MessageManager"));
+const MessageManager_1 = global[Symbol.for('ioc.use')]("App/Utils/MessageManager");
 class Language {
-    async handle({ request }, next) {
-        const preferedLanguage = request.header('Accept-Language')?.split(',')[0] || 'en';
-        request.body().language = preferedLanguage;
-        MessageManager_1.default.language = preferedLanguage;
+    async handle(ctx, next) {
+        ctx.language = (0, MessageManager_1.resolveLanguage)(ctx.request.header('accept-language'));
         await next();
     }
 }

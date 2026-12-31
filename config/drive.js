@@ -13,7 +13,7 @@ exports.default = (0, config_1.driveConfig)({
             driver: 'local',
             visibility: 'public',
             root: Application_1.default.tmpPath('uploads'),
-            serveFiles: true,
+            serveFiles: false,
             basePath: '/uploads',
         },
     },

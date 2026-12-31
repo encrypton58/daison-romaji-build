@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 class ErrorDetailModel {
-    constructor(code, field, message, reason = "") {
+    constructor(code, field, message, reason) {
         this.code = code;
         this.field = field;
         this.message = message;
