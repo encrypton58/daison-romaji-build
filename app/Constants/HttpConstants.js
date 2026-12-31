@@ -6,5 +6,7 @@ exports.default = {
     UNPROCESSABLE_ENTITY_CODE_HTTP: 422,
     UNAUTHORIZED_CODE: 401,
     INTERNAL_SERVER_ERROR_CODE: 500,
+    NOT_FOUND_CODE: 404,
+    PAYLOAD_TOO_LARGE_CODE: 413,
 };
 //# sourceMappingURL=HttpConstants.js.map

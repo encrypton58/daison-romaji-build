@@ -53,7 +53,23 @@ class ExceptionHandler extends HttpExceptionHandler_1.default {
             const errorResponse = new ErrorResponse_1.default(ServerConstants_1.default.E_INTERNAL_ERROR, m.internalError(), HttpConstants_1.default.INTERNAL_SERVER_ERROR_CODE, m.internalErrorDetails());
             return ctx.response.status(HttpConstants_1.default.INTERNAL_SERVER_ERROR_CODE).json(errorResponse);
         }
-        return super.handle(error, ctx);
+        return ctx.response.status(status).json(this.clientError(error, status, ctx));
+    }
+    clientError(error, status, ctx) {
+        const m = (0, MessageManager_1.getMessages)(ctx.language ?? (0, MessageManager_1.resolveLanguage)(ctx.request.header('accept-language')));
+        if (error?.code === 'E_ROUTE_NOT_FOUND') {
+            return new ErrorResponse_1.default(ServerConstants_1.default.E_NOT_FOUND, m.notFound(), HttpConstants_1.default.NOT_FOUND_CODE, m.notFoundDetails(ctx.request.method(), ctx.request.url()));
+        }
+        if (error instanceof SyntaxError || error?.type === 'entity.parse.failed') {
+            return new ErrorResponse_1.default(ServerConstants_1.default.E_INVALID_JSON, m.invalidJson(), status, m.invalidJsonDetails());
+        }
+        if (error?.code === 'E_REQUEST_ENTITY_TOO_LARGE') {
+            return new ErrorResponse_1.default(ServerConstants_1.default.E_PAYLOAD_TOO_LARGE, m.payloadTooLarge(), status, m.payloadTooLargeDetails());
+        }
+        if (status === HttpConstants_1.default.NOT_FOUND_CODE) {
+            return new ErrorResponse_1.default(ServerConstants_1.default.E_NOT_FOUND, m.notFound(), status, m.notFoundDetails(ctx.request.method(), ctx.request.url()));
+        }
+        return new ErrorResponse_1.default(ServerConstants_1.default.E_BAD_REQUEST, m.badRequest(), status, m.badRequestDetails());
     }
 }
 exports.default = ExceptionHandler;
